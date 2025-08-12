@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>חיפוש עובד סוציאלי לפי רחוב</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      direction: rtl;
+      background-color: #f8f8f8;
+    }
+    h1 { color: #333; }
+    input {
+      padding: 8px;
+      width: 300px;
+    }
+    button {
+      padding: 8px 12px;
+      margin-right: 5px;
+    }
+    .result {
+      margin-top: 20px;
+      border: 1px solid #ccc;
+      background: #fff;
+      padding: 15px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+  <h1>חיפוש עובד סוציאלי לפי רחוב</h1>
+  <input type="text" id="streetInput" placeholder="הכנס שם רחוב..." />
+  <button onclick="searchStreet()">חפש</button>
+
+  <div id="result" class="result" style="display:none;"></div>
+
+  <script>
+    let streetsData = [];
+
+    // פונקציה להסרת ניקוד ורווחים מיותרים
+    function normalizeText(txt) {
+      return txt
+        .replace(/[\u0591-\u05C7]/g, '') // הסרת ניקוד
+        .replace(/\s+/g, '')              // הסרת כל הרווחים
+        .trim()
+        .toLowerCase();
+    }
+
+    // טעינת ה-CSV
+    Papa.parse('data.csv', {
+      download: true,
+      header: true,
+      complete: function(results) {
+        streetsData = results.data;
+      }
+    });
+
+    function searchStreet() {
+      const input = document.getElementById('streetInput').value;
+      const normInput = normalizeText(input);
+      const resultDiv = document.getElementById('result');
+
+      if (!input) {
+        resultDiv.style.display = 'none';
+        return;
+      }
+
+      const found = streetsData.find(
+        item => normalizeText(item['רחוב']) === normInput
+      );
+
+      if (found) {
+        let html = `<strong>שם העובד/ת:</strong> ${found['עובד סוציאלי']}<br>`;
+        html += `<strong>טלפון:</strong> ${found['טלפון'] || '—'}<br>`;
+        if (found['פקס']) {
+          html += `<strong>פקס:</strong> ${found['פקס']}<br>`;
+        }
+        html += `<strong>אימייל:</strong> ${found['מייל'] || '—'}`;
+        resultDiv.innerHTML = html;
+      } else {
+        resultDiv.innerHTML = "לא נמצא עובד עבור הרחוב הזה.";
+      }
+
+      resultDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
